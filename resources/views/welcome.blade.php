@@ -1,12 +1,93 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
-    <title>{{ setting('site_title') }}</title>
+    @php
+        $seoTitle = 'تسک فلو | برنامه‌ریز روزانه آنلاین با تقویم شمسی';
+        $seoDescription = 'تسک فلو (TaskFlo)، برنامه‌ریز روزانه و مدیریت تسک آنلاین با تقویم شمسی؛ تسک‌های تکراری، یادآور مهلت‌ها و گزارش هفتگی پیشرفت. ۳۰ روز اول رایگان.';
+        $seoCanonical = url('/');
+        $seoImage = asset('mockup.png');
+
+        $faqs = [
+            ['q' => 'تسک فلو چیست؟', 'a' => 'تسک فلو یک برنامه‌ریز روزانه و ابزار مدیریت تسک آنلاین فارسی است که با تقویم شمسی کار می‌کند. می‌توانید تسک‌ها و پروژه‌هایتان را بسازید، مهلت بگذارید، روتین‌های تکراری تعریف کنید و گزارش پیشرفت هفتگی ببینید.'],
+            ['q' => 'آیا تسک فلو رایگان است؟', 'a' => '۳۰ روز اول کاملاً رایگان است و برای شروع به کارت بانکی نیاز ندارید. بعد از آن اشتراک ویژه ماهانه ۴۹,۰۰۰ تومان است و می‌توانید هر زمان با یک کلیک لغوش کنید.'],
+            ['q' => 'آیا برنامه‌ریزی با تقویم شمسی پشتیبانی می‌شود؟', 'a' => 'بله. همهٔ تقویم‌ها، مهلت‌ها و گزارش‌ها بر پایهٔ تقویم شمسی (هجری خورشیدی) و با هفتهٔ شروع‌شونده از شنبه نمایش داده می‌شوند.'],
+            ['q' => 'چطور تسک تکراری بسازم؟', 'a' => 'هنگام ساخت تسک، روتین تکرار را انتخاب کنید: هر روز، روزهای زوج یا روزهای فرد. تسک به‌صورت خودکار در روزهای تعیین‌شده ساخته می‌شود تا کاری از قلم نیفتد.'],
+            ['q' => 'گزارش هفتگی پیشرفت چه اطلاعاتی نشان می‌دهد؟', 'a' => 'گزارش‌ها تعداد تسک‌های انجام‌شده در هر روز، درصد پیشرفت هفته و نقشهٔ حرارتی فعالیت را نشان می‌دهند تا بفهمید کدام روزها بیشترین فشار کاری را داشته‌اید و برنامه‌ریزی را اصلاح کنید.'],
+            ['q' => 'از تسک فلو روی موبایل هم می‌شود استفاده کرد؟', 'a' => 'بله. تسک فلو یک وب‌اپ واکنش‌گراست و بدون نصب، روی مرورگر موبایل، تبلت و کامپیوتر کار می‌کند.'],
+        ];
+
+        $schema = [
+            '@context' => 'https://schema.org',
+            '@graph' => [
+                [
+                    '@type' => 'Organization',
+                    '@id' => $seoCanonical . '#organization',
+                    'name' => 'تسک فلو',
+                    'alternateName' => ['TaskFlo', 'taskflo', 'تسک‌فلو'],
+                    'url' => $seoCanonical,
+                    'logo' => url(setting('site_logo')),
+                ],
+                [
+                    '@type' => 'WebSite',
+                    '@id' => $seoCanonical . '#website',
+                    'name' => 'تسک فلو',
+                    'alternateName' => ['TaskFlo', 'taskflo'],
+                    'url' => $seoCanonical,
+                    'inLanguage' => 'fa-IR',
+                    'publisher' => ['@id' => $seoCanonical . '#organization'],
+                ],
+                [
+                    '@type' => 'SoftwareApplication',
+                    'name' => 'تسک فلو',
+                    'alternateName' => ['TaskFlo', 'taskflo'],
+                    'url' => $seoCanonical,
+                    'description' => $seoDescription,
+                    'applicationCategory' => 'BusinessApplication',
+                    'operatingSystem' => 'Web',
+                    'inLanguage' => 'fa-IR',
+                    'image' => $seoImage,
+                    'offers' => [
+                        '@type' => 'Offer',
+                        'price' => '49000',
+                        'priceCurrency' => 'IRT',
+                        'description' => '۳۰ روز اول رایگان، سپس ماهانه ۴۹,۰۰۰ تومان',
+                    ],
+                ],
+                [
+                    '@type' => 'FAQPage',
+                    'mainEntity' => collect($faqs)->map(fn ($f) => [
+                        '@type' => 'Question',
+                        'name' => $f['q'],
+                        'acceptedAnswer' => ['@type' => 'Answer', 'text' => $f['a']],
+                    ])->all(),
+                ],
+            ],
+        ];
+    @endphp
+    <title>{{ $seoTitle }}</title>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="{{ setting('site_description') }}">
+    <meta name="description" content="{{ $seoDescription }}">
     <meta name="keywords" content="{{ setting('seo_meta_keywords') }}">
     <meta name="author" content="{{ setting('seo_meta_author') }}">
+    <meta name="robots" content="index, follow, max-image-preview:large">
+    <link rel="canonical" href="{{ $seoCanonical }}">
+
+    <!-- Open Graph / Twitter -->
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="fa_IR">
+    <meta property="og:site_name" content="تسک فلو">
+    <meta property="og:title" content="{{ $seoTitle }}">
+    <meta property="og:description" content="{{ $seoDescription }}">
+    <meta property="og:url" content="{{ $seoCanonical }}">
+    <meta property="og:image" content="{{ $seoImage }}">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{{ $seoTitle }}">
+    <meta name="twitter:description" content="{{ $seoDescription }}">
+    <meta name="twitter:image" content="{{ $seoImage }}">
+
+    <script type="application/ld+json">{!! json_encode($schema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!}</script>
+
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
@@ -89,9 +170,9 @@
             <!-- Logo -->
             <div class="flex-shrink-0 flex items-center gap-3">
                 <div class="w-10 h-10 rounded-xl flex items-center justify-center overflow-hidden">
-                    <img src="{{ setting('site_logo') }}" alt="{{ setting('site_title') }}" class="w-full h-full object-contain p-1.5">
+                    <img src="{{ setting('site_logo') }}" alt="لوگوی تسک فلو" width="40" height="40" class="w-full h-full object-contain p-1.5">
                 </div>
-                <span class="font-bold text-xl text-slate-900 tracking-tight">{{ setting('site_title') }}</span>
+                <span class="font-bold text-xl text-slate-900 tracking-tight">تسک فلو</span>
             </div>
 
             <!-- Desktop Menu -->
@@ -163,12 +244,12 @@
                 </div>
 
                 <h1 class="hero-title text-[1.75rem] md:text-4xl xl:text-[2.5rem] font-extrabold text-slate-900 leading-[1.35] tracking-tight mb-5">
-                    مدیریت زمان و تسک‌ها،<br/>
-                    <span class="text-transparent bg-clip-text bg-gradient-to-l from-indigo-600 to-blue-500">هوشمندانه‌تر از همیشه</span>
+                    برنامه‌ریز روزانه آنلاین<br/>
+                    <span class="text-transparent bg-clip-text bg-gradient-to-l from-indigo-600 to-blue-500">با تقویم شمسی و مدیریت تسک</span>
                 </h1>
 
                 <p class="text-slate-500 text-base leading-loose mb-7 max-w-xl">
-                    برنامه‌ریزی روزانه با تقویم شمسی، دسته‌بندی تسک‌ها و گزارش پیشرفت هفته — همه در یک پنل. اولین ماه کاملاً رایگان.
+                    <strong class="font-bold text-slate-700">تسک فلو</strong> ابزار فارسی مدیریت تسک و زمان است: برنامه‌ریزی روزانه با تقویم شمسی، تسک‌های تکراری، یادآور مهلت‌ها و گزارش پیشرفت هفتگی — همه در یک پنل. ۳۰ روز اول کاملاً رایگان.
                 </p>
 
                 <div class="flex flex-col sm:flex-row gap-3 mb-7">
@@ -200,9 +281,9 @@
 
                 <div class="relative">
                     <img src="{{ asset('mockup.png') }}"
-                         alt="نمایش داشبورد {{ setting('site_title') }}"
+                         alt="داشبورد تسک فلو: برنامه‌ریز روزانه با تقویم شمسی روی لپ‌تاپ و موبایل"
                          class="relative w-full h-auto select-none drop-shadow-[0_40px_80px_rgba(15,23,42,0.16)]"
-                         width="1385" height="731" loading="eager" decoding="async">
+                         width="1385" height="731" loading="eager" fetchpriority="high" decoding="async">
                 </div>
 
                 <!-- floating card: task done -->
@@ -240,9 +321,9 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
 
         <div class="reveal max-w-2xl mb-10">
-            <h2 class="text-indigo-600 font-bold tracking-wide mb-3 text-sm">امکانات سیستم</h2>
-            <h3 class="text-2xl md:text-3xl font-extrabold text-slate-900 mb-5 leading-snug">هر بخش از کارتان، سر جای خودش</h3>
-            <p class="text-base text-slate-500 leading-loose">برنامه‌ریزی روزانه با تقویم شمسی، در یک نگاه — بدون جابه‌جا کردن بین چند صفحه و ابزار.</p>
+            <p class="text-indigo-600 font-bold tracking-wide mb-3 text-sm">امکانات سیستم</p>
+            <h2 class="text-2xl md:text-3xl font-extrabold text-slate-900 mb-5 leading-snug">امکانات برنامه‌ریز و مدیریت تسک: هر بخش از کارتان، سر جای خودش</h2>
+            <p class="text-base text-slate-500 leading-loose">برنامه‌ریزی روزانه با تقویم شمسی، تسک‌های تکراری و گزارش فعالیت، در یک نگاه — بدون جابه‌جا کردن بین چند صفحه و ابزار.</p>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
@@ -254,7 +335,7 @@
                         <x-icon.svg-icon name="calendar-check" class="w-5 h-5" />
                     </div>
                     <div>
-                        <h4 class="text-base font-bold text-slate-900 mb-1.5">تقویم شمسی برای برنامه‌ریزی روزانه</h4>
+                        <h3 class="text-base font-bold text-slate-900 mb-1.5">تقویم شمسی برای برنامه‌ریزی روزانه</h3>
                         <p class="text-slate-500 leading-relaxed text-[13px] max-w-lg">مهلت هر تسک را روی تقویم شمسی ببینید؛ روزهای شلوغ هفته را قبل از شروع، تشخیص دهید.</p>
                     </div>
                 </div>
@@ -290,7 +371,7 @@
                 <div class="w-9 h-9 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center mb-3">
                     <x-icon.svg-icon name="repeat" class="w-5 h-5" />
                 </div>
-                <h4 class="text-base font-bold text-slate-900 mb-1.5">روتین تکرار تسک‌ها</h4>
+                <h3 class="text-base font-bold text-slate-900 mb-1.5">روتین تکرار تسک‌ها</h3>
                 <p class="text-slate-500 leading-relaxed text-[13px] mb-3">یک‌بار بسازید؛ هر روز، روزهای زوج یا روزهای فرد، خودکار تکرار می‌شود.</p>
 
                 <ul class="space-y-1.5">
@@ -342,7 +423,7 @@
                 <div class="w-9 h-9 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center mb-3">
                     <x-icon.svg-icon name="list-checks" class="w-5 h-5" />
                 </div>
-                <h4 class="text-base font-bold text-slate-900 mb-1.5">تسک‌های امروز</h4>
+                <h3 class="text-base font-bold text-slate-900 mb-1.5">تسک‌های امروز</h3>
                 <p class="text-slate-500 leading-relaxed text-[13px] mb-4">فقط همان چیزی که امروز باید انجام شود.</p>
 
                 <ul class="space-y-1.5">
@@ -370,7 +451,7 @@
                         <x-icon.svg-icon name="chart-column" class="w-5 h-5" />
                     </div>
                     <div>
-                        <h4 class="text-base font-bold text-slate-900 mb-1.5">گزارش فعالیت، هفته‌به‌هفته</h4>
+                        <h3 class="text-base font-bold text-slate-900 mb-1.5">گزارش فعالیت، هفته‌به‌هفته</h3>
                         <p class="text-slate-500 leading-relaxed text-[13px] max-w-lg">نمودار فعالیت و روند پیشرفت، تا بدانید کدام روزها واقعاً پُر کاری کرده‌اید.</p>
                     </div>
                 </div>
@@ -392,6 +473,36 @@
     </div>
 </section>
 
+<!-- Audience Section -->
+<section id="audience" class="py-16 lg:py-20 bg-slate-50 relative">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        <div class="reveal max-w-2xl mb-10">
+            <p class="text-indigo-600 font-bold tracking-wide mb-3 text-sm">مناسب چه کسانی است؟</p>
+            <h2 class="text-2xl md:text-3xl font-extrabold text-slate-900 mb-5 leading-snug">برنامه‌ریز آنلاین فارسی برای دانشجو، فریلنسر و تیم‌های کوچک</h2>
+            <p class="text-base text-slate-500 leading-loose">هر کسی که می‌خواهد کارهایش را روی تقویم شمسی ببیند و عقب نیفتد، می‌تواند از تسک فلو استفاده کند.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="reveal rounded-2xl border border-slate-200/70 bg-white p-5 shadow-soft">
+                <h3 class="text-base font-bold text-slate-900 mb-2">دانشجویان</h3>
+                <p class="text-slate-500 leading-relaxed text-[13px]">برنامهٔ مطالعه، مهلت پروژه‌ها و امتحانات را روی تقویم شمسی ثبت کنید و با روتین‌های تکراری، مرورهای هفتگی را از دست ندهید.</p>
+            </div>
+            <div class="reveal rounded-2xl border border-slate-200/70 bg-white p-5 shadow-soft" style="transition-delay: 60ms">
+                <h3 class="text-base font-bold text-slate-900 mb-2">فریلنسرها</h3>
+                <p class="text-slate-500 leading-relaxed text-[13px]">پروژه‌ها و تسک‌های مشتریان را جدا مدیریت کنید، مهلت تحویل را ببینید و از گزارش هفتگی برای سنجش بهره‌وری استفاده کنید.</p>
+            </div>
+            <div class="reveal rounded-2xl border border-slate-200/70 bg-white p-5 shadow-soft" style="transition-delay: 120ms">
+                <h3 class="text-base font-bold text-slate-900 mb-2">مدیران و صاحبان کسب‌وکار</h3>
+                <p class="text-slate-500 leading-relaxed text-[13px]">کارهای روزمره، پیگیری فاکتورها و جلسات را در یک پنل نگه دارید و ببینید کدام روزها بیشترین بار کاری را دارید.</p>
+            </div>
+            <div class="reveal rounded-2xl border border-slate-200/70 bg-white p-5 shadow-soft" style="transition-delay: 180ms">
+                <h3 class="text-base font-bold text-slate-900 mb-2">کسانی که عادت‌ساز هستند</h3>
+                <p class="text-slate-500 leading-relaxed text-[13px]">با روتین روزانه، روزهای زوج و فرد، کارهای تکراری را خودکار بسازید. اگر دربارهٔ روش‌هایش کنجکاوید، <a href="{{ url('/blog') }}" class="text-indigo-600 font-medium hover:underline">مقالات آموزش برنامه‌ریزی روزانه</a> را بخوانید.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
 <!-- Dark Section -->
 <section class="relative py-16 lg:py-20 bg-slate-950 overflow-hidden">
     <div class="absolute top-0 left-1/4 w-[34rem] h-[34rem] rounded-full bg-indigo-600/25 blur-[110px] pointer-events-none"></div>
@@ -400,10 +511,10 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
             <div class="reveal">
-                <h2 class="text-indigo-400 font-bold tracking-wide mb-3 text-sm">گزارش‌ها</h2>
-                <h3 class="text-2xl md:text-3xl font-extrabold text-white mb-5 leading-snug">روند کارتان را هفته‌به‌هفته ببینید</h3>
+                <p class="text-indigo-400 font-bold tracking-wide mb-3 text-sm">گزارش‌ها</p>
+                <h2 class="text-2xl md:text-3xl font-extrabold text-white mb-5 leading-snug">گزارش هفتگی پیشرفت کارها و نقشهٔ حرارتی فعالیت</h2>
                 <p class="text-base text-slate-400 leading-loose mb-7 max-w-xl">
-                    نقشهٔ حرارتی فعالیت، همان لحظه‌ای را نشان می‌دهد که بیشترین فشار را روی شما بوده — جایی که باید برنامه‌ریزی را تغییر دهید.
+                    روند کارتان را هفته‌به‌هفته ببینید. نقشهٔ حرارتی فعالیت نشان می‌دهد بیشترین فشار کاری روی شما در کدام روزها بوده — جایی که باید برنامه‌ریزی را تغییر دهید.
                 </p>
                 <a href="{{ route('register') }}" class="inline-flex items-center gap-2 bg-white hover:bg-slate-100 text-slate-900 px-6 py-3 rounded-xl font-bold transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_14px_44px_-12px_rgba(255,255,255,0.35)]">
                     گزارش من را بساز
@@ -451,8 +562,8 @@
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-14 items-center">
 
             <div class="reveal">
-                <h2 class="text-indigo-600 font-bold tracking-wide mb-4 text-sm">تعرفهٔ اشتراک</h2>
-                <h3 class="text-2xl md:text-3xl font-extrabold text-slate-900 mb-5 leading-snug">یک اشتراک، همهٔ امکانات</h3>
+                <p class="text-indigo-600 font-bold tracking-wide mb-4 text-sm">تعرفهٔ اشتراک</p>
+                <h2 class="text-2xl md:text-3xl font-extrabold text-slate-900 mb-5 leading-snug">تعرفهٔ تسک فلو: یک اشتراک، همهٔ امکانات</h2>
                 <p class="text-base text-slate-500 leading-loose mb-8 max-w-xl">
                     بدون پلن‌بندی گیج‌کننده و بدون محدودیت تعداد تسک یا کاربر. ۳۰ روز اول کاملاً رایگان، بعدش تصمیم بگیرید.
                 </p>
@@ -478,7 +589,7 @@
                         ۳۰ روز اول رایگان
                     </div>
                     <div class="mb-4">
-                        <h4 class="text-lg font-extrabold text-slate-900 mb-1">اشتراک ویژه</h4>
+                        <h3 class="text-lg font-extrabold text-slate-900 mb-1">اشتراک ویژه</h3>
                         <p class="text-slate-500 text-[13px]">دسترسی کامل به همهٔ بخش‌های پنل</p>
                     </div>
                     <div class="mb-5 text-center bg-slate-50 border border-slate-100 rounded-xl py-4">
@@ -525,11 +636,11 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <div class="reveal flex justify-between items-end mb-10">
             <div class="max-w-2xl">
-                <h2 class="text-indigo-600 font-bold tracking-wide mb-3 text-sm">بلاگ و آموزش</h2>
-                <h3 class="text-2xl md:text-3xl font-extrabold text-slate-900 mb-4">یادداشت‌هایی دربارهٔ بهره‌وری</h3>
+                <p class="text-indigo-600 font-bold tracking-wide mb-3 text-sm">بلاگ و آموزش</p>
+                <h2 class="text-2xl md:text-3xl font-extrabold text-slate-900 mb-4">آموزش برنامه‌ریزی روزانه و بهره‌وری</h2>
             </div>
             <a href="/blog" class="hidden md:inline-flex items-center gap-2 text-sm font-bold text-slate-900 hover:text-indigo-600 transition-colors">
-                مشاهده همه
+                مشاهده همهٔ مقالات برنامه‌ریزی
                 <x-icon.svg-icon name="arrow-left" class="w-5 h-5 rotate-180" />
             </a>
         </div>
@@ -538,11 +649,11 @@
             @foreach($blogs as $blog)
                 <a href="{{ route('blog.single', $blog->slug) }}" class="reveal group block rounded-2xl overflow-hidden border border-slate-200/70 bg-white shadow-soft hover:border-indigo-200 hover:shadow-lift hover:-translate-y-1 transition-all duration-500">
                     <div class="h-32 bg-slate-100 overflow-hidden">
-                        <img src="{{ asset($blog->image) }}" alt="{{ $blog->title }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
+                        <img src="{{ asset($blog->image) }}" alt="{{ $blog->title }}" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
                     </div>
                     <div class="p-4">
                         <div class="text-[11px] text-slate-400 mb-1.5 font-medium">@fa(\Morilog\Jalali\Jalalian::fromCarbon($blog->created_at)->format('%d %B %Y'))</div>
-                        <h4 class="text-sm font-bold text-slate-900 mb-1.5 group-hover:text-indigo-600 transition-colors">{{ $blog->title }}</h4>
+                        <h3 class="text-sm font-bold text-slate-900 mb-1.5 group-hover:text-indigo-600 transition-colors">{{ $blog->title }}</h3>
                         <p class="text-slate-500 text-[13px] leading-relaxed">{{ $blog->summary }}</p>
                     </div>
                 </a>
@@ -559,6 +670,28 @@
     </div>
 </section>
 
+<!-- FAQ Section -->
+<section id="faq" class="py-16 lg:py-20 bg-white relative">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        <div class="reveal mb-8">
+            <p class="text-indigo-600 font-bold tracking-wide mb-3 text-sm">سوالات متداول</p>
+            <h2 class="text-2xl md:text-3xl font-extrabold text-slate-900 leading-snug">سوالات متداول دربارهٔ تسک فلو</h2>
+        </div>
+
+        <div class="space-y-3">
+            @foreach($faqs as $faq)
+                <details class="reveal group rounded-2xl border border-slate-200/70 bg-white shadow-soft open:border-indigo-200 transition-colors">
+                    <summary class="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-sm md:text-base font-bold text-slate-900 [&::-webkit-details-marker]:hidden">
+                        <h3 class="text-sm md:text-base font-bold text-slate-900">{{ $faq['q'] }}</h3>
+                        <span class="shrink-0 text-indigo-600 text-xl leading-none transition-transform duration-300 group-open:rotate-45" aria-hidden="true">+</span>
+                    </summary>
+                    <p class="px-5 pb-5 text-[13px] md:text-sm text-slate-500 leading-loose">{{ $faq['a'] }}</p>
+                </details>
+            @endforeach
+        </div>
+    </div>
+</section>
+
 <!-- Footer -->
 <footer class="bg-slate-950 pt-12 pb-6 border-t border-white/10">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -566,23 +699,24 @@
             <div class="flex flex-col items-center md:items-start gap-4">
                 <div class="flex items-center gap-3">
                     <div class="w-10 h-10 bg-white/10 rounded-xl flex items-center justify-center overflow-hidden">
-                        <img src="{{ setting('site_logo') }}" alt="{{ setting('site_title') }}" class="w-full h-full object-contain p-1.5">
+                        <img src="{{ setting('site_logo') }}" alt="لوگوی تسک فلو" width="40" height="40" loading="lazy" class="w-full h-full object-contain p-1.5">
                     </div>
-                    <span class="font-bold text-xl text-white">{{ setting('site_title') }}</span>
+                    <span class="font-bold text-xl text-white">تسک فلو</span>
                 </div>
                 <p class="text-slate-400 max-w-xs text-center md:text-right text-sm leading-loose">
                     {{ setting('site_description') }}
                 </p>
             </div>
 
-            <a referrerpolicy='origin' target='_blank' href='https://trustseal.enamad.ir/?id=768123&Code=l9RRZ5lHfO29AbwWPmF1DoI51sq3ITgp'><img referrerpolicy='origin' src='https://trustseal.enamad.ir/logo.aspx?id=768123&Code=l9RRZ5lHfO29AbwWPmF1DoI51sq3ITgp' alt='' style='cursor:pointer' code='l9RRZ5lHfO29AbwWPmF1DoI51sq3ITgp'></a>
+            <a referrerpolicy='origin' target='_blank' href='https://trustseal.enamad.ir/?id=768123&Code=l9RRZ5lHfO29AbwWPmF1DoI51sq3ITgp'><img referrerpolicy='origin' src='https://trustseal.enamad.ir/logo.aspx?id=768123&Code=l9RRZ5lHfO29AbwWPmF1DoI51sq3ITgp' alt='نماد اعتماد الکترونیکی (اینماد) تسک فلو' loading='lazy' style='cursor:pointer' code='l9RRZ5lHfO29AbwWPmF1DoI51sq3ITgp'></a>
 
             <div class="flex gap-12">
                 <div class="flex flex-col gap-3 text-center md:text-right">
                     <h5 class="text-white font-bold mb-2 text-sm">لینک‌های سریع</h5>
                     <a href="#features" class="text-slate-400 hover:text-white transition-colors text-sm">امکانات سیستم</a>
                     <a href="#pricing" class="text-slate-400 hover:text-white transition-colors text-sm">تعرفهٔ اشتراک</a>
-                    <a href="#blog" class="text-slate-400 hover:text-white transition-colors text-sm">مجله و بلاگ</a>
+                    <a href="#faq" class="text-slate-400 hover:text-white transition-colors text-sm">سوالات متداول</a>
+                    <a href="{{ url('/blog') }}" class="text-slate-400 hover:text-white transition-colors text-sm">مجله و بلاگ</a>
                 </div>
                 <div class="flex flex-col gap-3 text-center md:text-right">
                     <h5 class="text-white font-bold mb-2 text-sm">حساب کاربری</h5>
