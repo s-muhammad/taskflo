@@ -59,7 +59,22 @@
             <i class="fas fa-list-check"></i>
             کارها
         </button>
+        <button wire:click="setTab('graph')"
+                class="px-6 py-3 rounded-xl font-bold transition duration-200 flex items-center gap-2
+                {{ $tab === 'graph' ? 'bg-blue-600 text-white shadow-lg shadow-blue-500/40' : 'bg-white text-gray-600 hover:bg-gray-100 border border-gray-200' }}">
+            <i class="fas fa-diagram-project"></i>
+            گراف
+        </button>
     </div>
+
+    @if(session('seo_error'))
+        <div class="bg-red-50 border-r-4 border-red-500 text-red-700 p-4 rounded-lg mb-6 shadow-md">
+            <div class="flex items-center">
+                <i class="fas fa-triangle-exclamation text-xl ml-3"></i>
+                <p class="font-semibold text-sm">{{ session('seo_error') }}</p>
+            </div>
+        </div>
+    @endif
 
     @if($tab === 'keywords')
         {{-- نوار ابزار کلمات کلیدی --}}
@@ -80,13 +95,33 @@
                         @endforeach
                     </select>
                 </div>
-                <button wire:click="createKeyword"
-                        class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-xl shadow-lg
-                        shadow-blue-500/50 transition duration-300 transform hover:scale-[1.02] flex items-center justify-center gap-2">
-                    <i class="fas fa-plus"></i>
-                    کلمه کلیدی جدید
-                </button>
+                <div class="flex flex-wrap items-center gap-2">
+                    <label class="cursor-pointer bg-white hover:bg-gray-50 text-gray-600 border border-gray-300 font-bold py-3 px-4 rounded-xl transition flex items-center justify-center gap-2">
+                        <input type="file" wire:model="keywordImportFile" accept=".csv,text/csv" class="hidden">
+                        <i class="fas fa-file-import"></i>
+                        ورود CSV
+                    </label>
+                    <button wire:click="exportKeywords" wire:loading.attr="disabled"
+                            class="bg-white hover:bg-gray-50 text-gray-600 border border-gray-300 font-bold py-3 px-4 rounded-xl transition flex items-center justify-center gap-2 disabled:opacity-50">
+                        <i class="fas fa-file-export"></i>
+                        خروجی CSV
+                    </button>
+                    <button wire:click="createKeyword"
+                            class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-xl shadow-lg
+                            shadow-blue-500/50 transition duration-300 transform hover:scale-[1.02] flex items-center justify-center gap-2">
+                        <i class="fas fa-plus"></i>
+                        کلمه کلیدی جدید
+                    </button>
+                </div>
             </div>
+
+            <div wire:loading wire:target="keywordImportFile" class="mb-4 text-xs font-semibold text-blue-600">
+                <i class="fas fa-spinner fa-spin"></i>
+                در حال خواندن فایل CSV...
+            </div>
+            @error('keywordImportFile')
+                <div class="mb-4 text-xs font-semibold text-red-600">{{ $message }}</div>
+            @enderror
 
             <div class="overflow-x-auto">
                 <table class="min-w-full text-right divide-y divide-gray-200">
@@ -177,7 +212,7 @@
                 {{ $keywords->links() }}
             </div>
         </div>
-    @else
+    @elseif($tab === 'tasks')
         {{-- نوار ابزار کارها --}}
         <div class="bg-white rounded-2xl shadow-xl p-6 md:p-8">
             <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
@@ -203,13 +238,33 @@
                         @endforeach
                     </select>
                 </div>
-                <button wire:click="createTask"
-                        class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-xl shadow-lg
-                        shadow-blue-500/50 transition duration-300 transform hover:scale-[1.02] flex items-center justify-center gap-2">
-                    <i class="fas fa-plus"></i>
-                    کار جدید
-                </button>
+                <div class="flex flex-wrap items-center gap-2">
+                    <label class="cursor-pointer bg-white hover:bg-gray-50 text-gray-600 border border-gray-300 font-bold py-3 px-4 rounded-xl transition flex items-center justify-center gap-2">
+                        <input type="file" wire:model="taskImportFile" accept=".csv,text/csv" class="hidden">
+                        <i class="fas fa-file-import"></i>
+                        ورود CSV
+                    </label>
+                    <button wire:click="exportTasks" wire:loading.attr="disabled"
+                            class="bg-white hover:bg-gray-50 text-gray-600 border border-gray-300 font-bold py-3 px-4 rounded-xl transition flex items-center justify-center gap-2 disabled:opacity-50">
+                        <i class="fas fa-file-export"></i>
+                        خروجی CSV
+                    </button>
+                    <button wire:click="createTask"
+                            class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-xl shadow-lg
+                            shadow-blue-500/50 transition duration-300 transform hover:scale-[1.02] flex items-center justify-center gap-2">
+                        <i class="fas fa-plus"></i>
+                        کار جدید
+                    </button>
+                </div>
             </div>
+
+            <div wire:loading wire:target="taskImportFile" class="mb-4 text-xs font-semibold text-blue-600">
+                <i class="fas fa-spinner fa-spin"></i>
+                در حال خواندن فایل CSV...
+            </div>
+            @error('taskImportFile')
+                <div class="mb-4 text-xs font-semibold text-red-600">{{ $message }}</div>
+            @enderror
 
             <div class="space-y-3">
                 @forelse($tasks as $task)
@@ -284,6 +339,100 @@
                     </div>
                 @endforelse
             </div>
+        </div>
+    @else
+        {{-- گراف شعاعی کلمات کلیدی و بریف‌ها --}}
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-4" wire:key="seo-graph-radial">
+            <aside class="xl:col-span-3 order-2 xl:order-1">
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 min-h-[300px] xl:sticky xl:top-4">
+                    @if($graph['selected'])
+                        @php($selected = $graph['selected'])
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="text-sm font-extrabold text-slate-700">{{ $selectedGraphNodeType === 'keyword' ? 'جزئیات کلمه کلیدی' : 'جزئیات بریف' }}</span>
+                            <span class="w-10 h-10 rounded-full flex items-center justify-center bg-slate-100 text-slate-500">
+                                <i class="fas {{ $selectedGraphNodeType === 'keyword' ? 'fa-tag' : 'fa-file-lines' }}"></i>
+                            </span>
+                        </div>
+                        <h3 class="font-extrabold text-lg text-slate-900 leading-8 mb-4">{{ $selected['label'] }}</h3>
+                        <div class="space-y-3 text-sm text-slate-600">
+                            <div class="flex justify-between gap-3"><span>وضعیت</span><strong class="text-slate-800">{{ $selected['status'] }}</strong></div>
+                            @if($selectedGraphNodeType === 'keyword')
+                                <div class="flex justify-between gap-3"><span>تعداد بریف‌ها</span><strong>{{ fa_digits($selected['task_count']) }}</strong></div>
+                                @if(!is_null($selected['search_volume']))<div class="flex justify-between gap-3"><span>حجم جستجو</span><strong>{{ fa_digits(number_format($selected['search_volume'])) }}</strong></div>@endif
+                                @if($selected['target_url'])<div class="pt-2 border-t"><span class="block text-xs text-slate-400 mb-1">صفحه هدف</span><a class="text-blue-600 break-all" href="{{ $selected['target_url'] }}" target="_blank" dir="ltr">{{ $selected['target_url'] }}</a></div>@endif
+                                @if($selected['notes'])<p class="pt-2 border-t leading-7">{{ $selected['notes'] }}</p>@endif
+                            @else
+                                <div class="flex justify-between gap-3"><span>اولویت</span><strong>{{ $selected['priority'] }}</strong></div>
+                                <div class="flex justify-between gap-3"><span>کلمه کلیدی</span><strong>{{ $selected['keyword'] ?: 'بدون ارتباط' }}</strong></div>
+                                <div class="flex justify-between gap-3"><span>موعد انجام</span><strong>{{ $selected['due_date'] ? fa_digits($selected['due_date']) : '—' }}</strong></div>
+                                @if($selected['description'])<p class="pt-2 border-t leading-7">{{ $selected['description'] }}</p>@endif
+                                @if($selected['related_url'])<div class="pt-2 border-t"><span class="block text-xs text-slate-400 mb-1">لینک مرتبط</span><a class="text-blue-600 break-all" href="{{ $selected['related_url'] }}" target="_blank" dir="ltr">{{ $selected['related_url'] }}</a></div>@endif
+                            @endif
+                        </div>
+                        <button wire:click="editSelectedGraphNode" class="mt-6 w-full rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold py-3 transition">
+                            <i class="fas fa-pen ml-2"></i>ویرایش {{ $selectedGraphNodeType === 'keyword' ? 'کلمه کلیدی' : 'بریف' }}
+                        </button>
+                    @else
+                        <div class="h-full min-h-[260px] flex flex-col items-center justify-center text-center text-slate-400">
+                            <i class="far fa-file-lines text-4xl mb-3"></i><strong>بریف یا کلمه‌ای انتخاب نشده</strong>
+                            <p class="text-xs leading-6 mt-2">برای مشاهده جزئیات، یکی از گره‌های گراف را انتخاب کنید.</p>
+                        </div>
+                    @endif
+                </div>
+            </aside>
+
+            <section class="xl:col-span-9 order-1 xl:order-2 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="p-4 md:p-5 border-b border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-3">
+                    <div>
+                        <h3 class="font-extrabold text-slate-800"><i class="fas fa-diagram-project text-amber-500 ml-2"></i>گراف ارتباط کلمات و بریف‌ها</h3>
+                        <p class="text-xs text-slate-400 mt-1">{{ fa_digits($graph['keyword_count']) }} کلمه کلیدی · {{ fa_digits($graph['task_count']) }} بریف · {{ fa_digits($graph['edge_count']) }} ارتباط</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button wire:click="changeGraphScale(-0.1)" class="w-9 h-9 rounded-lg border text-slate-600 hover:bg-slate-50" title="کوچک‌نمایی"><i class="fas fa-minus"></i></button>
+                        <span class="text-xs text-slate-500 min-w-12 text-center">{{ fa_digits((int) round($graphScale * 100)) }}٪</span>
+                        <button wire:click="changeGraphScale(0.1)" class="w-9 h-9 rounded-lg border text-slate-600 hover:bg-slate-50" title="بزرگ‌نمایی"><i class="fas fa-plus"></i></button>
+                        <button wire:click="$set('graphScale', 1)" class="px-3 h-9 rounded-lg border text-xs text-slate-600 hover:bg-slate-50">بازنشانی</button>
+                    </div>
+                </div>
+
+                @if($graph['keyword_count'] === 0 && $graph['task_count'] === 0)
+                    <div class="py-20 text-center text-slate-400"><i class="fas fa-diagram-project text-4xl mb-3"></i><p>برای نمایش گراف، ابتدا کلمه کلیدی و بریف ثبت کنید.</p></div>
+                @else
+                    <div class="overflow-auto bg-slate-50/60 p-2 md:p-4" style="max-height:850px">
+                        <svg viewBox="0 0 {{ $graph['width'] }} {{ $graph['height'] }}" class="w-full min-w-[650px]" style="transform:scale({{ $graphScale }});transform-origin:center center;transition:transform .2s" role="img" aria-label="گراف شعاعی ارتباط کلمات کلیدی و بریف‌ها">
+                            <defs><filter id="graphShadow" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0f172a" flood-opacity=".12"/></filter></defs>
+                            @foreach($graph['edges'] as $edge)
+                                <line x1="{{ $edge['x1'] }}" y1="{{ $edge['y1'] }}" x2="{{ $edge['x2'] }}" y2="{{ $edge['y2'] }}" stroke="{{ $edge['color'] }}" stroke-width="1.6" stroke-opacity=".38" />
+                            @endforeach
+                            <circle cx="{{ $graph['center_x'] }}" cy="{{ $graph['center_y'] }}" r="42" fill="#123653" filter="url(#graphShadow)"/>
+                            <text x="{{ $graph['center_x'] }}" y="{{ $graph['center_y'] + 5 }}" text-anchor="middle" fill="#fff" font-size="15" font-weight="700" font-family="Vazirmatn,sans-serif">برنامه سئو</text>
+
+                            @foreach($graph['keywords'] as $node)
+                                <g wire:key="{{ $node['id'] }}" wire:click="selectGraphNode('keyword', {{ $node['db_id'] }})" style="cursor:pointer">
+                                    <title>{{ $node['label'] }} — {{ $node['status'] }} — {{ $node['task_count'] }} بریف</title>
+                                    <circle cx="{{ $node['x'] }}" cy="{{ $node['y'] }}" r="{{ $node['selected'] ? 25 : 20 }}" fill="#fff" stroke="{{ $node['color'] }}" stroke-width="{{ $node['selected'] ? 4 : 2.5 }}" filter="url(#graphShadow)"/>
+                                    <text x="{{ $node['x'] }}" y="{{ $node['y'] + 4 }}" text-anchor="middle" fill="#334155" font-size="11" font-weight="700" font-family="Vazirmatn,sans-serif">{{ $node['task_count'] }}</text>
+                                    <text x="{{ $node['x'] }}" y="{{ $node['y'] + 37 }}" text-anchor="middle" fill="#334155" font-size="12" font-weight="700" font-family="Vazirmatn,sans-serif">{{ $node['short'] }}</text>
+                                </g>
+                            @endforeach
+
+                            @foreach($graph['tasks'] as $node)
+                                <g wire:key="{{ $node['id'] }}" wire:click="selectGraphNode('task', {{ $node['db_id'] }})" style="cursor:pointer">
+                                    <title>{{ $node['label'] }} — {{ $node['status'] }}</title>
+                                    <circle cx="{{ $node['x'] }}" cy="{{ $node['y'] }}" r="{{ $node['selected'] ? 11 : 8 }}" fill="{{ $node['color'] }}" stroke="{{ $node['selected'] ? '#0f172a' : '#fff' }}" stroke-width="{{ $node['selected'] ? 3 : 1.5 }}" filter="url(#graphShadow)"/>
+                                    <text x="{{ $node['x'] }}" y="{{ $node['y'] - 14 }}" text-anchor="middle" fill="#475569" font-size="9.5" font-family="Vazirmatn,sans-serif">{{ $node['short'] }}</text>
+                                </g>
+                            @endforeach
+                        </svg>
+                    </div>
+                    <div class="px-4 py-3 border-t border-slate-100 flex flex-wrap gap-x-5 gap-y-2 text-[11px] text-slate-500">
+                        <span><i class="fas fa-circle text-slate-400 ml-1"></i>کلمه کلیدی</span>
+                        <span><i class="fas fa-circle text-amber-500 ml-1"></i>بریف در حال انجام</span>
+                        <span><i class="fas fa-circle text-emerald-500 ml-1"></i>منتشرشده / انجام‌شده</span>
+                        <span><i class="fas fa-minus text-slate-300 ml-1"></i>ارتباط کلمه و بریف</span>
+                    </div>
+                @endif
+            </section>
         </div>
     @endif
 

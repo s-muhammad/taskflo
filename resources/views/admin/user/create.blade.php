@@ -31,11 +31,11 @@
                                placeholder="نام کاربر را وارد کنید" required>
                     </div>
                     <div class="mb-6">
-                        <label for="email" class="block text-gray-700 text-sm font-semibold mb-2">ایمیل </label>
-                        <input type="email" id="email" name="email" value="{{ old('email') }}"
-                               class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2
+                        <label for="phone" class="block text-gray-700 text-sm font-semibold mb-2">شماره تلفن </label>
+                        <input type="tel" id="phone" name="phone" value="{{ old('phone') }}" dir="ltr"
+                               class="w-full px-4 py-3 text-right rounded-lg border border-gray-300 focus:outline-none focus:ring-2
                                focus:ring-blue-500 transition-colors duration-200"
-                               placeholder="ایمیل کاربر را وارد کنید" required>
+                               placeholder="09xxxxxxxxx" required>
                     </div>
                     <div class="mb-6">
                         <label for="password" class="block text-gray-700 text-sm font-semibold mb-2">رمزعبور</label>

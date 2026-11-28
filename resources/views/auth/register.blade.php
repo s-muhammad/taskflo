@@ -2,9 +2,21 @@
 @section('main')
     <div class="bg-white rounded-2xl sm:rounded-3xl shadow-xl shadow-gray-200/60 p-6 sm:p-8 border border-gray-100">
 
-        <div class="text-center mb-6 sm:mb-8">
+        <div class="text-center mb-6">
             <h2 class="text-xl sm:text-2xl font-black text-gray-900">ایجاد حساب جدید 🚀</h2>
             <p class="text-gray-500 mt-2 text-sm">چند ثانیه بیشتر تا شروع مدیریت هوشمند کارها</p>
+        </div>
+
+        <x-auth.google-button label="ثبت‌نام با گوگل" />
+
+        <div class="flex items-center gap-3 my-5">
+            <span class="flex-1 h-px bg-gray-200"></span>
+            <span class="text-xs text-gray-400">یا با شماره تلفن</span>
+            <span class="flex-1 h-px bg-gray-200"></span>
+        </div>
+
+        <div class="bg-indigo-50 border border-indigo-100 text-indigo-700 text-xs leading-6 rounded-xl px-4 py-3 mb-5">
+            کد تأیید به شماره تلفنی که وارد می‌کنید ارسال می‌شود.
         </div>
 
         <form action="{{ route('register.post') }}" method="post" class="space-y-4">
@@ -19,6 +31,9 @@
                     class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 placeholder-gray-400 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all"
                     placeholder="مثال: علی احمدی"
                 >
+                @error('name')
+                    <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
+                @enderror
             </div>
 
             <div>
@@ -32,6 +47,9 @@
                     class="w-full px-4 py-3 text-right bg-gray-50 border border-gray-200 rounded-xl text-gray-900 placeholder-gray-400 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all"
                     placeholder="09xxxxxxxxx"
                 >
+                @error('phone')
+                    <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
+                @enderror
             </div>
 
             <div>
@@ -39,9 +57,13 @@
                 <input
                     type="password"
                     name="password"
+                    autocomplete="new-password"
                     class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 placeholder-gray-400 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all"
-                    placeholder="حداقل ۸ کاراکتر"
+                    placeholder="حداقل ۶ کاراکتر"
                 >
+                @error('password')
+                    <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
+                @enderror
             </div>
 
             <button

@@ -33,12 +33,16 @@ class UserController extends Controller
     {
         $data = $request->validate([
             'name' => 'required',
-            'email' => 'required',
-            'password' => 'required',
+            'phone' => 'required|string|max:20|unique:users,phone',
+            'password' => 'required|string|min:6',
+        ], [
+            'phone.required' => 'شماره تلفن را وارد کنید.',
+            'phone.unique' => 'این شماره تلفن قبلاً ثبت شده است.',
+            'password.min' => 'رمز عبور باید حداقل ۶ کاراکتر باشد.',
         ]);
         User::create([
             'name' => $data['name'],
-            'email' => $data['email'],
+            'phone' => $data['phone'],
             'password' => Hash::make($data['password']),
         ]);
         return redirect()->route('admin.user.index');
@@ -67,14 +71,23 @@ class UserController extends Controller
     {
         $data = $request->validate([
             'name' => 'required',
-            'email' => 'required',
-            'password' => 'required',
+            'phone' => 'nullable|string|max:20|unique:users,phone,'.$user->id,
+            'password' => 'nullable|string|min:6',
+        ], [
+            'phone.unique' => 'این شماره تلفن قبلاً ثبت شده است.',
+            'password.min' => 'رمز عبور باید حداقل ۶ کاراکتر باشد.',
         ]);
-        $user->update([
+
+        $payload = [
             'name' => $data['name'],
-            'email' => $data['email'],
-            'password' => Hash::make($data['password']),
-        ]);
+            'phone' => $data['phone'] ?: null,
+        ];
+
+        if (! empty($data['password'])) {
+            $payload['password'] = Hash::make($data['password']);
+        }
+
+        $user->update($payload);
         return redirect()->route('admin.user.index');
     }
 

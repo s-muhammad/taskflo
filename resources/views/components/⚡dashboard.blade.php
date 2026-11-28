@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Category;
+use App\Models\Goal;
 use App\Models\Task;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\On;
@@ -176,6 +177,117 @@ new class extends Component {
         }
 
         return $days;
+    }
+
+    /* ------------------------------- اهداف ------------------------------- */
+
+    public $goalTab = 'month';
+
+    public $newGoalTitle = '';
+
+    public $editingGoalId = null;
+
+    public $editingGoalTitle = '';
+
+    public function setGoalTab($tab)
+    {
+        $this->goalTab = $tab === 'year' ? 'year' : 'month';
+        $this->editingGoalId = null;
+        $this->editingGoalTitle = '';
+        $this->resetValidation();
+    }
+
+    #[Computed]
+    public function goals()
+    {
+        $now = Jalalian::now();
+
+        return Goal::where('user_id', auth()->id())
+            ->where('scope', $this->goalTab)
+            ->where('jalali_year', $now->getYear())
+            ->when($this->goalTab === Goal::SCOPE_MONTH, fn ($query) => $query->where('jalali_month', $now->getMonth()))
+            ->orderBy('is_done')
+            ->orderBy('created_at')
+            ->get();
+    }
+
+    public function addGoal()
+    {
+        $this->validate([
+            'newGoalTitle' => 'required|string|max:190',
+        ], [
+            'newGoalTitle.required' => 'عنوان هدف را وارد کنید.',
+            'newGoalTitle.max' => 'عنوان هدف نباید بیشتر از ۱۹۰ نویسه باشد.',
+        ]);
+
+        $now = Jalalian::now();
+
+        Goal::create([
+            'user_id' => auth()->id(),
+            'title' => trim($this->newGoalTitle),
+            'scope' => $this->goalTab,
+            'jalali_year' => $now->getYear(),
+            'jalali_month' => $this->goalTab === Goal::SCOPE_MONTH ? $now->getMonth() : null,
+        ]);
+
+        $this->newGoalTitle = '';
+        $this->resetValidation('newGoalTitle');
+    }
+
+    public function toggleGoal($goalId)
+    {
+        $goal = Goal::where('id', $goalId)->where('user_id', auth()->id())->first();
+
+        if (! $goal) {
+            return;
+        }
+
+        $goal->is_done = ! $goal->is_done;
+        $goal->completed_at = $goal->is_done ? now() : null;
+        $goal->save();
+    }
+
+    public function startEditingGoal($goalId)
+    {
+        $goal = Goal::where('id', $goalId)->where('user_id', auth()->id())->first();
+
+        if (! $goal) {
+            return;
+        }
+
+        $this->editingGoalId = $goal->id;
+        $this->editingGoalTitle = $goal->title;
+        $this->resetValidation();
+    }
+
+    public function saveGoal($goalId)
+    {
+        $this->validate([
+            'editingGoalTitle' => 'required|string|max:190',
+        ], [
+            'editingGoalTitle.required' => 'عنوان هدف را وارد کنید.',
+            'editingGoalTitle.max' => 'عنوان هدف نباید بیشتر از ۱۹۰ نویسه باشد.',
+        ]);
+
+        Goal::where('id', $goalId)
+            ->where('user_id', auth()->id())
+            ->update(['title' => trim($this->editingGoalTitle)]);
+
+        $this->editingGoalId = null;
+        $this->editingGoalTitle = '';
+        $this->resetValidation('editingGoalTitle');
+    }
+
+    public function cancelEditingGoal()
+    {
+        $this->editingGoalId = null;
+        $this->editingGoalTitle = '';
+        $this->resetValidation('editingGoalTitle');
+    }
+
+    public function deleteGoal($goalId)
+    {
+        Goal::where('id', $goalId)->where('user_id', auth()->id())->delete();
     }
 
     #[On('refresh')]
@@ -355,11 +467,110 @@ new class extends Component {
                 @endforeach
             </div>
         </div>
-        
-        <a href="{{ route('reports') }}" wire:navigate class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-indigo-300 transition-all p-4 flex items-center justify-between group shadow-soft">
-             <span class="text-sm font-medium text-slate-700 dark:text-slate-300">گزارش کامل</span>
-             <i class="fas fa-arrow-left text-slate-400 text-sm group-hover:text-indigo-600"></i>
-        </a>
+
+        {{-- اهداف من --}}
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-soft">
+            <div class="flex items-center justify-between gap-3 mb-4">
+                <h3 class="font-bold text-slate-900 dark:text-white text-sm flex items-center gap-2">
+                    <i class="fas fa-bullseye text-indigo-500"></i>
+                    اهداف من
+                </h3>
+                <span class="text-[10px] font-bold text-slate-400 dark:text-slate-500">
+                    @fa($this->goals->where('is_done', true)->count()) از @fa($this->goals->count())
+                </span>
+            </div>
+
+            {{-- تب‌های ماه و سال --}}
+            <div class="flex items-center gap-1 p-1 rounded-xl bg-slate-50 dark:bg-slate-800/60 mb-4">
+                <button type="button" wire:click="setGoalTab('month')"
+                        class="flex-1 px-3 py-2 rounded-lg text-xs font-bold transition-all
+                        {{ $goalTab === 'month' ? 'bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-soft' : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200' }}">
+                    این ماه
+                </button>
+                <button type="button" wire:click="setGoalTab('year')"
+                        class="flex-1 px-3 py-2 rounded-lg text-xs font-bold transition-all
+                        {{ $goalTab === 'year' ? 'bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-soft' : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200' }}">
+                    امسال
+                </button>
+            </div>
+
+            {{-- افزودن سریع --}}
+            <form wire:submit.prevent="addGoal" class="flex items-center gap-2 mb-3">
+                <input type="text"
+                       wire:model="newGoalTitle"
+                       placeholder="هدف جدید... و Enter"
+                       class="flex-1 min-w-0 px-3 py-2 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 text-slate-900 dark:text-white placeholder-slate-400 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all">
+                <button type="submit"
+                        class="shrink-0 w-8 h-8 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white flex items-center justify-center transition-all active:scale-95"
+                        title="افزودن هدف">
+                    <i class="fas fa-plus text-[10px]"></i>
+                </button>
+            </form>
+
+            @error('newGoalTitle')
+                <p class="text-[10px] text-rose-500 mb-2">{{ $message }}</p>
+            @enderror
+
+            {{-- لیست اهداف --}}
+            <div class="space-y-1">
+                @forelse($this->goals as $goal)
+                    <div wire:key="goal-{{ $goal->id }}"
+                         class="group flex items-center gap-2 p-2 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-all">
+                        <button type="button" wire:click="toggleGoal({{ $goal->id }})"
+                                class="shrink-0 w-5 h-5 rounded-full flex items-center justify-center border-2 transition-all duration-200 active:scale-90
+                                {{ $goal->is_done
+                                    ? 'bg-emerald-500 border-emerald-500 text-white'
+                                    : 'border-slate-300 dark:border-slate-600 hover:border-indigo-500 bg-white dark:bg-slate-900' }}"
+                                title="تغییر وضعیت انجام">
+                            @if($goal->is_done) <i class="fas fa-check text-[8px]"></i> @endif
+                        </button>
+
+                        @if($editingGoalId === $goal->id)
+                            <input type="text"
+                                   wire:model="editingGoalTitle"
+                                   wire:keydown.enter.prevent="saveGoal({{ $goal->id }})"
+                                   wire:keydown.escape="cancelEditingGoal"
+                                   x-init="$el.focus(); $el.select()"
+                                   class="flex-1 min-w-0 px-2 py-1 text-xs rounded-lg border border-indigo-300 dark:border-indigo-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none">
+                            <button type="button" wire:click="saveGoal({{ $goal->id }})" title="ذخیره"
+                                    class="shrink-0 p-1.5 rounded-lg text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 transition-colors">
+                                <i class="fas fa-check text-[10px]"></i>
+                            </button>
+                            <button type="button" wire:click="cancelEditingGoal" title="انصراف"
+                                    class="shrink-0 p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+                                <i class="fas fa-times text-[10px]"></i>
+                            </button>
+                        @else
+                            <span class="flex-1 min-w-0 text-sm truncate transition
+                                {{ $goal->is_done ? 'text-slate-400 dark:text-slate-500 line-through' : 'text-slate-700 dark:text-slate-200' }}">
+                                {{ $goal->title }}
+                            </span>
+                            <span class="flex items-center gap-0.5 shrink-0 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity">
+                                <button type="button" wire:click="startEditingGoal({{ $goal->id }})" title="ویرایش"
+                                        class="p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 transition-colors">
+                                    <i class="fas fa-pen text-[9px]"></i>
+                                </button>
+                                <button type="button" wire:click="deleteGoal({{ $goal->id }})"
+                                        wire:confirm="آیا از حذف این هدف مطمئن هستید؟"
+                                        title="حذف"
+                                        class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors">
+                                    <i class="fas fa-trash text-[9px]"></i>
+                                </button>
+                            </span>
+                        @endif
+                    </div>
+                @empty
+                    <div class="text-center py-6 rounded-xl border border-dashed border-slate-200 dark:border-slate-700">
+                        <i class="fas fa-bullseye text-slate-300 dark:text-slate-600 text-lg mb-2"></i>
+                        <p class="text-xs text-slate-400 dark:text-slate-500">هنوز هدفی برای این دوره ثبت نشده است.</p>
+                    </div>
+                @endforelse
+            </div>
+
+            @error('editingGoalTitle')
+                <p class="text-[10px] text-rose-500 mt-2">{{ $message }}</p>
+            @enderror
+        </div>
     </aside>
 
 </div>

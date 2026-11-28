@@ -478,7 +478,7 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <div class="reveal max-w-2xl mb-10">
             <p class="text-indigo-600 font-bold tracking-wide mb-3 text-sm">مناسب چه کسانی است؟</p>
-            <h2 class="text-2xl md:text-3xl font-extrabold text-slate-900 mb-5 leading-snug">برنامه‌ریز آنلاین فارسی برای دانشجو، فریلنسر و تیم‌های کوچک</h2>
+            <h2 class="text-2xl md:text-3xl font-extrabold text-slate-900 mb-5 leading-snug">برنامه‌ریز آنلاین فارسی برای دانشجو، فریلنسر   </h2>
             <p class="text-base text-slate-500 leading-loose">هر کسی که می‌خواهد کارهایش را روی تقویم شمسی ببیند و عقب نیفتد، می‌تواند از تسک فلو استفاده کند.</p>
         </div>
 
@@ -512,7 +512,7 @@
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
             <div class="reveal">
                 <p class="text-indigo-400 font-bold tracking-wide mb-3 text-sm">گزارش‌ها</p>
-                <h2 class="text-2xl md:text-3xl font-extrabold text-white mb-5 leading-snug">گزارش هفتگی پیشرفت کارها و نقشهٔ حرارتی فعالیت</h2>
+                <h2 class="text-2xl md:text-3xl font-extrabold text-white mb-5 leading-snug">گزارش پیشرفت کارها و نقشهٔ حرارتی فعالیت</h2>
                 <p class="text-base text-slate-400 leading-loose mb-7 max-w-xl">
                     روند کارتان را هفته‌به‌هفته ببینید. نقشهٔ حرارتی فعالیت نشان می‌دهد بیشترین فشار کاری روی شما در کدام روزها بوده — جایی که باید برنامه‌ریزی را تغییر دهید.
                 </p>

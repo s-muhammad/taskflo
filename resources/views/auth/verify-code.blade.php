@@ -3,11 +3,19 @@
     <div class="bg-white rounded-2xl sm:rounded-3xl shadow-xl shadow-gray-200/60 p-6 sm:p-8 border border-gray-100">
 
         <div class="text-center mb-6 sm:mb-8">
-            <h2 class="text-xl sm:text-2xl font-black text-gray-900">تأیید شماره تلفن 📱</h2>
-            <p class="text-gray-500 mt-2 text-sm">کد ۶ رقمی ارسال شده به @fa($phone) را وارد کنید</p>
+            <h2 class="text-xl sm:text-2xl font-black text-gray-900">تأیید حساب 🔐</h2>
+            <p class="text-gray-500 mt-2 text-sm">کد ۶ رقمی ارسال شده به زیر را وارد کنید</p>
+
+            <div class="mt-3 space-y-1">
+                @foreach ($destinations as $destination)
+                    <div dir="ltr" class="text-sm font-bold text-gray-800">
+                        {{ $destination['channel'] === 'phone' ? fa_digits($destination['value']) : $destination['value'] }}
+                    </div>
+                @endforeach
+            </div>
         </div>
 
-        <form action="{{ route('verify.phone.post') }}" method="post" class="space-y-4">
+        <form action="{{ route('verify.code.post') }}" method="post" class="space-y-4">
             @csrf
 
             <div>

@@ -13,6 +13,14 @@
             <p class="text-gray-500 mt-2 text-sm">برای ادامه وارد حساب کاربری خود شوید</p>
         </div>
 
+        <x-auth.google-button />
+
+        <div class="flex items-center gap-3 my-5">
+            <span class="flex-1 h-px bg-gray-200"></span>
+            <span class="text-xs text-gray-400">یا با شماره تلفن</span>
+            <span class="flex-1 h-px bg-gray-200"></span>
+        </div>
+
         <form action="{{ route('login.post') }}" method="post" class="space-y-4 sm:space-y-5">
             @csrf
 
@@ -20,13 +28,17 @@
                 <label class="block text-sm font-medium text-gray-700 mb-2">شماره تلفن</label>
                 <input
                     type="tel"
-                    name="phone"
-                    value="{{ old('phone') }}"
+                    name="identifier"
+                    value="{{ old('identifier') }}"
                     dir="ltr"
                     inputmode="numeric"
+                    autocomplete="username"
                     class="w-full px-4 py-3 text-right bg-gray-50 border border-gray-200 rounded-xl text-gray-900 placeholder-gray-400 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all"
                     placeholder="09xxxxxxxxx"
                 >
+                @error('identifier')
+                    <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
+                @enderror
             </div>
 
             <div>

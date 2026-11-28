@@ -25,6 +25,7 @@ class User extends Authenticatable
         'name',
         'email',
         'phone',
+        'google_id',
         'password',
         'last_activity',
     ];
@@ -37,6 +38,11 @@ class User extends Authenticatable
     public function categories()
     {
         return $this->hasMany(Category::class);
+    }
+
+    public function goals()
+    {
+        return $this->hasMany(Goal::class);
     }
 
     public function tickets()

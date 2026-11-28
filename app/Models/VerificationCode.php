@@ -4,10 +4,16 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
-class PhoneVerification extends Model
+class VerificationCode extends Model
 {
+    public const CHANNEL_PHONE = 'phone';
+
+    public const CHANNEL_EMAIL = 'email';
+
     protected $fillable = [
-        'phone',
+        'token',
+        'identifier',
+        'channel',
         'code',
         'type',
         'data',
@@ -18,4 +24,9 @@ class PhoneVerification extends Model
         'data' => 'array',
         'expires_at' => 'datetime',
     ];
+
+    public function isExpired(): bool
+    {
+        return $this->expires_at->isPast();
+    }
 }

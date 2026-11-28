@@ -14,15 +14,16 @@
                 <label class="block text-sm font-medium text-gray-700 mb-2">شماره تلفن</label>
                 <input
                     type="tel"
-                    name="phone"
-                    value="{{ old('phone') }}"
+                    name="identifier"
+                    value="{{ old('identifier') }}"
                     dir="ltr"
                     inputmode="numeric"
+                    autocomplete="username"
                     class="w-full px-4 py-3 text-right bg-gray-50 border border-gray-200 rounded-xl text-gray-900 placeholder-gray-400 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all"
                     placeholder="09xxxxxxxxx"
                     required
                 >
-                @error('phone')
+                @error('identifier')
                     <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
                 @enderror
             </div>
