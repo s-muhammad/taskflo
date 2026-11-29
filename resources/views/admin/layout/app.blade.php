@@ -12,7 +12,9 @@
     <script>
         tinymce.init({
             selector: '#mytextarea',
-            license_key: 'gpl' // gpl for open source, T8LK:... for commercial
+            license_key: 'gpl', // gpl for open source, T8LK:... for commercial
+            plugins: 'link',
+            toolbar: 'undo redo | bold italic | alignleft aligncenter alignright alignjustify | outdent indent | link'
         });
     </script>
 </head>

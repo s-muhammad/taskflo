@@ -65,6 +65,7 @@
 
 @section('title', e($seoTitle))
 @section('meta_description', e($seoDescription))
+@section('robots', 'index, follow, max-image-preview:large')
 
 @push('head')
     <link rel="canonical" href="{{ $canonicalUrl }}">

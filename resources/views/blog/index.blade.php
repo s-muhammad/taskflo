@@ -1,4 +1,7 @@
 @extends('blog.layout')
+
+@section('robots', 'index, follow, max-image-preview:large')
+
 @section('main')
 
 <!-- Hero Section -->
