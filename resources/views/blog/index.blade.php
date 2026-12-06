@@ -35,8 +35,8 @@
 <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
 
     <!-- Featured Post -->
-    @if($blogs->where('featured', true)->count() > 0)
-    @foreach($blogs->where('featured', true)->take(1) as $blog)
+    @if($featured && $blogs->onFirstPage())
+    @php($blog = $featured)
     <section class="mb-10">
         <a href="{{route('blog.single',$blog->slug)}}" class="block group">
             <div class="bg-white rounded-2xl overflow-hidden shadow-xl shadow-gray-200/40 border border-gray-100 hover:border-indigo-100 hover:shadow-indigo-100/30 transition-all duration-500 flex flex-col md:flex-row">
@@ -72,7 +72,6 @@
             </div>
         </a>
     </section>
-    @endforeach
     @endif
 
     <!-- Articles Grid -->

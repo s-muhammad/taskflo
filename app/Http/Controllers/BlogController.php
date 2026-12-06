@@ -9,8 +9,15 @@ class BlogController extends Controller
 {
     public function index()
     {
-        $blogs = Blog::latest()->paginate(9);
-        return view('blog.index', compact('blogs'));
+        // مقاله ویژه همیشه در بالای صفحه اول نمایش داده می‌شود و از لیست صفحه‌بندی حذف می‌شود
+        $featured = Blog::where('featured', true)->latest()->first();
+
+        $blogs = Blog::query()
+            ->when($featured, fn ($query) => $query->where('id', '!=', $featured->id))
+            ->latest()
+            ->paginate(9);
+
+        return view('blog.index', compact('blogs', 'featured'));
     }
 
     public function single(Blog $blog)

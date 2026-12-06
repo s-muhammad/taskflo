@@ -1,3 +1,6 @@
+@php
+    $siteLogo = setting('site_logo');
+@endphp
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
@@ -102,8 +105,12 @@
         <div class="flex justify-between h-16 items-center">
             <div class="flex items-center gap-10">
                 <a href="{{url('/')}}" class="flex items-center gap-2.5 group">
-                    <div class="w-9 h-9 bg-gradient-to-br from-indigo-500 to-indigo-700 rounded-xl flex items-center justify-center text-white font-black text-lg shadow-lg shadow-indigo-500/25 group-hover:shadow-indigo-500/40 transition-shadow">
-                        T
+                    <div class="w-9 h-9 rounded-xl flex items-center justify-center overflow-hidden shrink-0 {{ $siteLogo ? '' : 'bg-gradient-to-br from-indigo-500 to-indigo-700 text-white font-black text-lg shadow-lg shadow-indigo-500/25 group-hover:shadow-indigo-500/40 transition-shadow' }}">
+                        @if($siteLogo)
+                            <img src="{{ asset($siteLogo) }}" alt="{{ setting('site_title') }}" class="w-full h-full object-contain p-1">
+                        @else
+                            T
+                        @endif
                     </div>
                     <span class="font-extrabold text-lg text-gray-800 tracking-tight hidden sm:block">{{ setting('site_title') }}</span>
                 </a>
@@ -129,7 +136,13 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div class="grid grid-cols-1 md:grid-cols-3 gap-8 items-center">
             <div class="flex items-center gap-2.5">
-                <div class="w-9 h-9 bg-gradient-to-br from-indigo-500 to-indigo-700 rounded-xl flex items-center justify-center text-white font-black text-lg">T</div>
+                <div class="w-9 h-9 rounded-xl flex items-center justify-center overflow-hidden shrink-0 {{ $siteLogo ? '' : 'bg-gradient-to-br from-indigo-500 to-indigo-700 text-white font-black text-lg' }}">
+                    @if($siteLogo)
+                        <img src="{{ asset($siteLogo) }}" alt="{{ setting('site_title') }}" class="w-full h-full object-contain p-1">
+                    @else
+                        T
+                    @endif
+                </div>
                 <span class="font-extrabold text-lg text-white tracking-tight">{{ setting('site_title') }}</span>
             </div>
             <p class="text-center text-sm text-gray-500">© ۱۴۰۵ تمامی حقوق برای {{ setting('site_title') }} محفوظ است.</p>
